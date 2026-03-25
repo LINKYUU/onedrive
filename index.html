@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Link Generator dan Auto Copy</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column; 
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 20px;
+        }
+
+        /* --- CSS untuk Header Besar --- */
+        .header-text {
+            margin-bottom: 25px;
+            text-align: center;
+            padding: 15px 30px;
+            background-color: #ffc107;
+            color: #333;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-text h1 {
+            margin: 0 0 5px 0;
+            font-size: 2.2em;
+        }
+
+        .header-text p {
+            margin: 0;
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+
+        .container {
+            display: flex;
+            gap: 20px;
+            padding: 20px;
+            background-color: #fff;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            max-width: 800px;
+            width: 100%;
+        }
+
+        .column {
+            flex: 1;
+            padding: 15px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        .column h3 {
+            margin-top: 0;
+            color: #333;
+        }
+
+        /* Input diubah jadi textarea agar muat jika user copas banyak teks */
+        textarea, input[type="url"] {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+            resize: none;
+        }
+
+        button {
+            padding: 10px 15px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+            width: 100%;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        #copyStatus {
+            margin-top: 10px;
+            font-weight: bold;
+            color: green;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="header-text">
+    <h1>HANYA UNTUK YANG PESAN DI LINK.YU</h1>
+    <p>WHATSAPP : 08 777 26 77776</p>
+</div>
+
+<div class="container">
+    <div class="column">
+        <h3>1. Tempel Teks/Link di Sini</h3>
+        <textarea id="originalLink" rows="5" placeholder="Tempel semua teks di sini..."></textarea>
+        <button onclick="generateLink()">TEKAN DISINI</button>
+    </div>
+
+    <div class="column">
+        <h3>2. Link Generate (Otomatis Tersalin)</h3>
+        <textarea id="generatedLink" rows="5" readonly placeholder="Link SharePoint yang bersih akan muncul di sini..."></textarea>
+        <p id="copyStatus">Link berhasil disalin!</p>
+    </div>
+</div>
+
+<script>
+    function generateLink() {
+        const originalLinkInput = document.getElementById('originalLink');
+        let inputText = originalLinkInput.value.trim();
+        const generatedLinkTextarea = document.getElementById('generatedLink');
+        const copyStatus = document.getElementById('copyStatus');
+
+        if (!inputText) {
+            alert("Mohon masukkan teks atau link terlebih dahulu.");
+            return;
+        }
+
+        // Regex untuk mencari URL yang mengandung kata 'sharepoint'
+        const sharepointRegex = /https?:\/\/[^\s]+sharepoint[^\s]+/gi;
+        const matches = inputText.match(sharepointRegex);
+
+        if (matches && matches.length > 0) {
+            // Ambil link sharepoint pertama yang ditemukan
+            let originalLink = matches[0];
+            const newParameter = '?download=1'; 
+
+            // Hapus parameter query bawaan (seperti ?e=xxxx)
+            const questionMarkIndex = originalLink.indexOf('?');
+            let baseUrl = (questionMarkIndex !== -1) 
+                          ? originalLink.substring(0, questionMarkIndex) 
+                          : originalLink;
+
+            // Gabungkan dengan parameter download=1
+            const modifiedLink = baseUrl + newParameter;
+
+            // Tampilkan hasil
+            generatedLinkTextarea.value = modifiedLink;
+
+            // Otomatis Salin Link
+            copyToClipboard(modifiedLink, copyStatus);
+        } else {
+            alert("Link SharePoint/OneDrive tidak ditemukan dalam teks tersebut.");
+            generatedLinkTextarea.value = "";
+            copyStatus.style.display = 'none';
+        }
+    }
+
+    function copyToClipboard(text, statusElement) {
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(text)
+                .then(() => {
+                    statusElement.textContent = 'Link berhasil disalin secara otomatis!';
+                    statusElement.style.display = 'block';
+                    setTimeout(() => { statusElement.style.display = 'none'; }, 3000);
+                })
+                .catch(err => {
+                    fallbackCopyTextToClipboard(text, statusElement);
+                });
+        } else {
+            fallbackCopyTextToClipboard(text, statusElement);
+        }
+    }
+
+    function fallbackCopyTextToClipboard(text, statusElement) {
+        const tempElement = document.createElement('textarea');
+        tempElement.value = text;
+        tempElement.setAttribute('readonly', '');
+        tempElement.style.position = 'absolute';
+        tempElement.style.left = '-9999px';
+        document.body.appendChild(tempElement);
+        tempElement.select();
+        try {
+            document.execCommand('copy');
+            statusElement.textContent = 'Link berhasil disalin!';
+            statusElement.style.display = 'block';
+            setTimeout(() => { statusElement.style.display = 'none'; }, 3000);
+        } catch (err) {
+            statusElement.textContent = 'Gagal menyalin link!';
+            statusElement.style.color = 'red';
+            statusElement.style.display = 'block';
+        }
+        document.body.removeChild(tempElement);
+    }
+</script>
+
+</body>
+</html>
