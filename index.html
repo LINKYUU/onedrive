@@ -131,7 +131,7 @@
         }
 
         // Regex untuk mencari URL yang mengandung kata 'sharepoint'
-        const sharepointRegex = /https?:\/\/[^\s]+sharepoint[^\s]+/gi;
+const sharepointRegex = /https?:\/\/[^\s\r\n]+(sharepoint|1drv\.ms)[^\s\r\n]+/gi;
         const matches = inputText.match(sharepointRegex);
 
         if (matches && matches.length > 0) {
