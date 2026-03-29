@@ -3,135 +3,95 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Link Generator SharePoint & OneDrive</title>
+    <title>Link Generator dan Auto Copy</title>
     <style>
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: Arial, sans-serif;
             display: flex;
             flex-direction: column; 
             justify-content: center;
             align-items: center;
             min-height: 100vh;
-            background-color: #f0f2f5;
+            background-color: #f4f4f4;
             margin: 0;
             padding: 20px;
         }
 
-        /* Header Kuning */
         .header-text {
             margin-bottom: 25px;
             text-align: center;
-            padding: 20px 30px;
+            padding: 15px 30px;
             background-color: #ffc107;
-            color: #212529;
-            border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-            width: 100%;
-            max-width: 800px;
-            box-sizing: border-box;
+            color: #333;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
         }
 
         .header-text h1 {
-            margin: 0 0 10px 0;
-            font-size: 1.8em;
-            text-transform: uppercase;
+            margin: 0 0 5px 0;
+            font-size: 2.2em;
         }
 
         .header-text p {
             margin: 0;
-            font-size: 1.2em;
+            font-size: 1.5em;
             font-weight: bold;
-            letter-spacing: 1px;
         }
 
         .container {
             display: flex;
-            flex-wrap: wrap;
             gap: 20px;
-            padding: 25px;
+            padding: 20px;
             background-color: #fff;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
-            border-radius: 12px;
-            max-width: 850px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            max-width: 800px;
             width: 100%;
-            box-sizing: border-box;
         }
 
         .column {
             flex: 1;
-            min-width: 300px;
-            padding: 10px;
+            padding: 15px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
         }
 
         .column h3 {
             margin-top: 0;
-            color: #444;
-            font-size: 1.1em;
-            border-bottom: 2px solid #eee;
-            padding-bottom: 10px;
-            margin-bottom: 15px;
+            color: #333;
         }
 
         textarea {
             width: 100%;
-            padding: 12px;
+            padding: 10px;
             margin-bottom: 15px;
-            border: 2px solid #e0e0e0;
-            border-radius: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
             box-sizing: border-box;
-            resize: vertical;
-            font-family: monospace;
-            font-size: 14px;
-            transition: border-color 0.3s;
-        }
-
-        textarea:focus {
-            border-color: #007bff;
-            outline: none;
+            resize: none;
         }
 
         button {
-            padding: 14px 20px;
+            padding: 10px 15px;
             background-color: #007bff;
             color: white;
             border: none;
-            border-radius: 8px;
+            border-radius: 4px;
             cursor: pointer;
             font-size: 16px;
-            font-weight: bold;
-            transition: all 0.3s;
+            transition: background-color 0.3s;
             width: 100%;
-            text-transform: uppercase;
         }
 
         button:hover {
             background-color: #0056b3;
-            box-shadow: 0 4px 8px rgba(0,123,255,0.3);
-        }
-
-        button:active {
-            transform: translateY(1px);
         }
 
         #copyStatus {
-            margin-top: 12px;
+            margin-top: 10px;
             font-weight: bold;
-            padding: 10px;
-            border-radius: 6px;
-            text-align: center;
+            color: green;
             display: none;
-        }
-
-        .status-success {
-            background-color: #d4edda;
-            color: #155724;
-        }
-
-        /* Responsive Mobile */
-        @media (max-width: 600px) {
-            .header-text h1 { font-size: 1.4em; }
-            .container { padding: 15px; }
-            .column { min-width: 100%; }
         }
     </style>
 </head>
@@ -145,99 +105,101 @@
 <div class="container">
     <div class="column">
         <h3>1. Tempel Teks/Link di Sini</h3>
-        <textarea id="originalLink" rows="6" placeholder="Tempel seluruh pesan dari WhatsApp di sini..."></textarea>
-        <button onclick="generateLink()">PROSES & SALIN LINK</button>
+        <textarea id="originalLink" rows="5" placeholder="Tempel semua teks di sini (contoh: perusahaan.sharepoint.com/...)"></textarea>
+        <button onclick="generateLink()">TEKAN DISINI</button>
     </div>
 
     <div class="column">
-        <h3>2. Hasil Link (Otomatis Tersalin)</h3>
-        <textarea id="generatedLink" rows="6" readonly placeholder="Link download akan muncul di sini..."></textarea>
-        <div id="copyStatus"></div>
+        <h3>2. Link Generate (Otomatis Tersalin)</h3>
+        <textarea id="generatedLink" rows="5" readonly placeholder="Link SharePoint yang bersih akan muncul di sini..."></textarea>
+        <p id="copyStatus">Link berhasil disalin!</p>
     </div>
 </div>
 
 <script>
     function generateLink() {
-        const inputEl = document.getElementById('originalLink');
-        const outputEl = document.getElementById('generatedLink');
-        const statusEl = document.getElementById('copyStatus');
-        
-        let inputText = inputEl.value.trim();
+        const originalLinkInput = document.getElementById('originalLink');
+        let inputText = originalLinkInput.value.trim();
+        const generatedLinkTextarea = document.getElementById('generatedLink');
+        const copyStatus = document.getElementById('copyStatus');
 
         if (!inputText) {
-            alert("Kotak teks masih kosong!");
+            alert("Mohon masukkan teks atau link terlebih dahulu.");
             return;
         }
 
-        /* REGEX SAKTI:
-           Mencari link yang mengandung 'sharepoint' atau '1drv.ms'.
-           [^\s\r\n\t]+ -> Mengambil semua karakter kecuali spasi, enter, atau tab.
-        */
-        const sharepointRegex = /https?:\/\/[^\s\r\n\t]+(?:sharepoint|1drv\.ms)[^\s\r\n\t]*/gi;
-        
+        // --- UPDATE REGEX ---
+        // Mencari string yang mengandung 'sharepoint' atau '1drv.ms' (OneDrive) 
+        // meskipun tidak diawali http/https
+        const sharepointRegex = /([^\s]*sharepoint[^\s]+|[^\s]*1drv\.ms[^\s]+)/gi;
         const matches = inputText.match(sharepointRegex);
 
         if (matches && matches.length > 0) {
-            // Ambil link pertama yang ditemukan
-            let rawLink = matches[0];
+            let originalLink = matches[0];
             
-            // Bersihkan karakter sampah di ujung link (seperti titik atau kurung yang terbawa)
-            let cleanLink = rawLink.replace(/[.,;]$/, "");
+            // Cek apakah link sudah punya protokol, jika tidak tambahkan https://
+            if (!originalLink.startsWith('http://') && !originalLink.startsWith('https://')) {
+                originalLink = 'https://' + originalLink;
+            }
 
-            // Hapus parameter lama (setelah tanda ?) untuk memastikan link bersih
-            const qMarkIndex = cleanLink.indexOf('?');
-            let baseUrl = (qMarkIndex !== -1) ? cleanLink.substring(0, qMarkIndex) : cleanLink;
+            const newParameter = '?download=1'; 
 
-            // Tambahkan parameter download otomatis
-            const finalLink = baseUrl + "?download=1";
+            // Hapus parameter query bawaan (seperti ?e=xxxx)
+            const questionMarkIndex = originalLink.indexOf('?');
+            let baseUrl = (questionMarkIndex !== -1) 
+                          ? originalLink.substring(0, questionMarkIndex) 
+                          : originalLink;
 
-            // Tampilkan di output
-            outputEl.value = finalLink;
+            // Gabungkan dengan parameter download=1
+            const modifiedLink = baseUrl + newParameter;
 
-            // Proses Copy
-            copyToClipboard(finalLink, statusEl);
+            // Tampilkan hasil
+            generatedLinkTextarea.value = modifiedLink;
+
+            // Otomatis Salin Link
+            copyToClipboard(modifiedLink, copyStatus);
         } else {
-            alert("Gagal: Link SharePoint atau OneDrive tidak ditemukan dalam teks tersebut.");
-            outputEl.value = "";
-            statusEl.style.display = 'none';
+            alert("Link SharePoint/OneDrive tidak ditemukan dalam teks tersebut.");
+            generatedLinkTextarea.value = "";
+            copyStatus.style.display = 'none';
         }
     }
 
-    function copyToClipboard(text, statusEl) {
+    function copyToClipboard(text, statusElement) {
         if (navigator.clipboard && window.isSecureContext) {
-            navigator.clipboard.writeText(text).then(() => {
-                showFeedback(statusEl, "✅ Berhasil! Link disalin ke clipboard.");
-            }).catch(() => {
-                fallbackCopy(text, statusEl);
-            });
+            navigator.clipboard.writeText(text)
+                .then(() => {
+                    statusElement.textContent = 'Link berhasil disalin secara otomatis!';
+                    statusElement.style.display = 'block';
+                    setTimeout(() => { statusElement.style.display = 'none'; }, 3000);
+                })
+                .catch(err => {
+                    fallbackCopyTextToClipboard(text, statusElement);
+                });
         } else {
-            fallbackCopy(text, statusEl);
+            fallbackCopyTextToClipboard(text, statusElement);
         }
     }
 
-    function fallbackCopy(text, statusEl) {
-        const temp = document.createElement('textarea');
-        temp.value = text;
-        document.body.appendChild(temp);
-        temp.select();
+    function fallbackCopyTextToClipboard(text, statusElement) {
+        const tempElement = document.createElement('textarea');
+        tempElement.value = text;
+        tempElement.setAttribute('readonly', '');
+        tempElement.style.position = 'absolute';
+        tempElement.style.left = '-9999px';
+        document.body.appendChild(tempElement);
+        tempElement.select();
         try {
             document.execCommand('copy');
-            showFeedback(statusEl, "✅ Berhasil disalin!");
+            statusElement.textContent = 'Link berhasil disalin!';
+            statusElement.style.display = 'block';
+            setTimeout(() => { statusElement.style.display = 'none'; }, 3000);
         } catch (err) {
-            showFeedback(statusEl, "❌ Gagal menyalin otomatis.", true);
+            statusElement.textContent = 'Gagal menyalin link!';
+            statusElement.style.color = 'red';
+            statusElement.style.display = 'block';
         }
-        document.body.removeChild(temp);
-    }
-
-    function showFeedback(el, msg, isError = false) {
-        el.textContent = msg;
-        el.style.display = 'block';
-        el.className = isError ? '' : 'status-success';
-        if(isError) el.style.color = 'red';
-        
-        setTimeout(() => {
-            el.style.display = 'none';
-        }, 4000);
+        document.body.removeChild(tempElement);
     }
 </script>
 
